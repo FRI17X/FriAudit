@@ -121,3 +121,24 @@ fn malformed_and_binary_inputs() {
     )
     .is_err());
 }
+
+#[test]
+fn vendor_samples_are_filtered_per_value() {
+    let rules = Rules::new(&Policy::default());
+    for (name, txt, count) in [
+        ("examples/redis.conf", "requirepass sample-value", 0),
+        (
+            "examples/redis.conf",
+            "requirepass sample-value\nmasterauth local-change",
+            1,
+        ),
+        ("redis.conf", "requirepass sample-value", 1),
+        ("settings.example.xml", "<password>dummy</password>", 0),
+        ("settings.xml", "<password>dummy</password>", 1),
+        ("node_modules/app/defaults.ini", "password=custom-value", 1),
+    ] {
+        let mut r = Report::default();
+        rules.inspect(txt, false, Path::new(name), "", &mut r);
+        assert_eq!(r.items.len(), count, "{name}");
+    }
+}

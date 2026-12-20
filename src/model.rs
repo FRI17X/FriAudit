@@ -86,7 +86,7 @@ impl Policy {
         .then_some(v)
     }
     pub fn key(&self) -> String {
-        hash(&serde_json::to_string(self).unwrap())
+        hash(&format!("rules-2:{}", serde_json::to_string(self).unwrap()))
     }
 }
 #[derive(Clone)]

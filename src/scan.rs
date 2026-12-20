@@ -70,6 +70,54 @@ pub fn drives() -> Vec<PathBuf> {
         })
         .collect()
 }
+// Name-only hints are useful for personal notes, not generated components.
+fn name_hint(path: &Path, kind: usize, rules: &Rules) -> bool {
+    let name = path
+        .file_name()
+        .unwrap_or_default()
+        .to_string_lossy()
+        .to_lowercase();
+    if !rules.named(&name) {
+        return false;
+    }
+    let ext = path
+        .extension()
+        .unwrap_or_default()
+        .to_string_lossy()
+        .to_ascii_lowercase();
+    if matches!(
+        ext.as_str(),
+        "dll"
+            | "exe"
+            | "pdb"
+            | "lib"
+            | "obj"
+            | "class"
+            | "jar"
+            | "woff"
+            | "woff2"
+            | "css"
+            | "svg"
+            | "ico"
+            | "map"
+            | "pyc"
+            | "dylib"
+            | "so"
+            | "pak"
+            | "mo"
+            | "mui"
+            | "resx"
+            | "html"
+            | "htm"
+            | "wasm"
+    ) {
+        return false;
+    }
+    if kind == 2 {
+        return false;
+    }
+    true
+}
 fn one(p: &Path, kind: usize, policy: &Policy, rules: &Rules, r: &mut Report, stop: &AtomicBool) {
     let limit = policy.max_file_mb * 1024 * 1024;
     let group = match kind {
@@ -147,14 +195,7 @@ fn one(p: &Path, kind: usize, policy: &Policy, rules: &Rules, r: &mut Report, st
     } else {
         gap(r, "解析失败、非文本、损坏或超过归档限制。")
     }
-    if r.items.len() == before
-        && rules.named(
-            &p.file_name()
-                .unwrap_or_default()
-                .to_string_lossy()
-                .to_lowercase(),
-        )
-    {
+    if r.items.len() == before && name_hint(p, kind, rules) {
         r.add(
             group,
             REVIEW,
@@ -247,7 +288,7 @@ pub fn run(
             let k = kind(&name);
             if k == 0 {
                 r.other += 1;
-                if rules.named(&name) {
+                if name_hint(p, k, &rules) {
                     r.add(
                         0,
                         REVIEW,
@@ -269,4 +310,21 @@ pub fn run(
     r.end = stamp();
     r.items.sort_by_key(|x| x.status);
     r
+}
+
+#[cfg(test)]
+#[test]
+fn name_only_noise() {
+    let rules = Rules::new(&Policy::default());
+    for (name, expected) in [
+        ("PasswordReset.dll", false),
+        ("password-validation.js", false),
+        ("passwords.txt", true),
+        ("密码台账.xlsx", true),
+    ] {
+        assert_eq!(
+            name_hint(Path::new(name), kind(&name.to_lowercase()), &rules),
+            expected
+        );
+    }
 }
