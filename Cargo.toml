@@ -23,6 +23,5 @@ sha2 = "0.10"
 codegen-units = 64
 opt-level = 2
 strip = true
-panic = "abort"
 [profile.dev]
 debug = 0

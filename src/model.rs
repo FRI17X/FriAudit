@@ -120,6 +120,44 @@ pub struct Report {
     pub clipped: u64,
 }
 impl Report {
+    pub fn manual(&mut self, i: usize, s: usize) {
+        let Some(it) = self.items.get_mut(i) else {
+            return;
+        };
+        if !matches!(it.code, "WIN-01" | "WEB-02") || !matches!(s, BAD | OK | GAP) {
+            return;
+        }
+        let g = it.group;
+        let old = it.status;
+        self.counts[old] -= 1;
+        self.totals[g][old] -= 1;
+        self.counts[s] += 1;
+        self.totals[g][s] += 1;
+        if let Some(n) = self
+            .codes
+            .get_mut(&format!("{} / {}", it.code, STATUS[old]))
+        {
+            *n -= 1
+        }
+        let label = " · 人工核验";
+        *self
+            .codes
+            .entry(format!("{} / {}", it.code, STATUS[s]))
+            .or_default() += 1;
+        it.status = s;
+        it.title = format!(
+            "{}{}",
+            it.title
+                .split('待')
+                .next()
+                .unwrap()
+                .split(" · 人工")
+                .next()
+                .unwrap(),
+            label
+        );
+        self.codes.retain(|_, v| *v > 0);
+    }
     pub fn add(
         &mut self,
         g: usize,
@@ -169,9 +207,12 @@ impl Report {
                 continue;
             }
             out += &format!(
-                "{}   需整改 {}   待复核 {}   加密存储 {}   未能检查 {}\n",
-                name, a[0], a[1], a[2], a[3]
+                "{}   需整改 {}   待复核 {}   加密存储 {}   未能检查 {}   未检出 {}\n",
+                name, a[0], a[1], a[2], a[3], a[4]
             );
+        }
+        if self.full {
+            out += "\nWIN-01 与 WEB-02 为人工自报，工具未读取已保存的口令。\n";
         }
         out += "\n规则统计（按项计，单文件可命中多项）\n";
         for (k, v) in &self.codes {
