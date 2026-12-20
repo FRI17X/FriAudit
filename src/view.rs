@@ -269,7 +269,10 @@ impl Audit {
             let active = self.report.as_ref().is_some_and(|r| r.full || i < 3);
             let note = if active {
                 let a = self.report.as_ref().unwrap().totals[i];
-                format!("{} 项风险  /  {} 项待核", a[0], a[1])
+                format!(
+                    "{} 项风险  /  {} 项待核  /  {} 项未检查",
+                    a[BAD], a[REVIEW], a[GAP]
+                )
             } else if self.report.is_some() {
                 "未纳入".into()
             } else if i == 3 {

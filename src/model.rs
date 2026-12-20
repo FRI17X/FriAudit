@@ -139,7 +139,11 @@ impl Report {
         {
             *n -= 1
         }
-        let label = " · 人工核验";
+        let label = if s == GAP {
+            "待人工核验"
+        } else {
+            " · 人工核验"
+        };
         *self
             .codes
             .entry(format!("{} / {}", it.code, STATUS[s]))
