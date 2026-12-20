@@ -1,0 +1,38 @@
+name: Windows portable build
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-2025
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            target
+          key: windows-gpui-${{ hashFiles('Cargo.lock') }}-${{ github.sha }}
+          restore-keys: |
+            windows-gpui-${{ hashFiles('Cargo.lock') }}-
+      - name: Select Windows SDK
+        shell: pwsh
+        run: |
+          $fxc = Get-ChildItem "C:\Program Files (x86)\Windows Kits\10\bin\*\x64\fxc.exe" | Sort-Object FullName -Descending | Select-Object -First 1
+          if (!$fxc) { throw "Windows SDK missing fxc" }
+          "GPUI_FXC_PATH=$($fxc.FullName)" >> $env:GITHUB_ENV
+          rustc -V
+      - run: cargo build --locked --release
+      - run: cargo test --locked --release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FriAudit-Windows-x64
+          path: target/release/friaudit.exe
+          if-no-files-found: error
+
