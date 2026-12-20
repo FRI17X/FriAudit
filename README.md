@@ -8,9 +8,9 @@ FriAudit helps Windows users review local files, password-saving policies and li
 
 ## 开始自查
 
-[下载 Windows x64 预览版](https://github.com/FRI17X/FriAudit/actions/runs/50601791420/artifacts/17356121717)（需登录 GitHub，构建产物有保留期限）。也可从 [Windows 构建记录](https://github.com/FRI17X/FriAudit/actions/workflows/windows.yml) 选择最新成功构建的 `FriAudit-Windows-x64`。解压并双击 `friaudit.exe`。预览版未签名。启动时不会自动扫描。
+[下载 Windows x64 预览版](https://github.com/FRI17X/FriAudit/actions/runs/50606508155/artifacts/17357803085)（需登录 GitHub，构建产物有保留期限）。也可从 [Windows 构建记录](https://github.com/FRI17X/FriAudit/actions/workflows/windows.yml) 选择最新成功构建的 `FriAudit-Windows-x64`。解压并双击 `friaudit.exe`。预览版未签名。启动时不会自动扫描。
 
-提交 `4a0e922` 的 MSVC 版已在 Windows 10 22H2 上验证启动。解压后 EXE 的 SHA-256 为 `a9de481dd426e64c3c3e71eb841b7256f5012d7bce75fed60ce14d2f1cab81e7`。请使用 MSVC 构建，实验性 GNU 构建在测试环境中出现启动崩溃。
+提交 `6432fe3` 的 MSVC 版已在 Windows 10 22H2 上验证启动。解压后 EXE 的 SHA-256 为 `2dec010940356ae5f5951bc402d1b60e3c13e31f4adb93b4a8858847bb041a9a`。请使用 MSVC 构建，实验性 GNU 构建在测试环境中出现启动崩溃。
 
 1. 先用「选择目录」检查一个有权查看的本地文件夹。选择「全盘自查」并确认后，才会遍历有盘符的本地固定盘并检查当前用户和系统状态。
 2. 在「检查结果」按分类或状态筛选。可定位到本机文件，核实命中项。系统凭据和浏览器存量密码需本人在相应管理界面核对并记录结果。
